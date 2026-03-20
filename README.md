@@ -1,81 +1,127 @@
-# 巡检报告邮件自动化工具 - Mac 版
+# 巡检报告邮件自动化工具
 
-## 安装步骤
+一个基于 Streamlit 的轻量级邮件工具，用来把 PDF 巡检报告自动整理成邮件内容，并一键发送给客户。
 
-### 第一步：安装依赖
+项目适合内部售后、交付、巡检场景。核心流程是：上传 PDF -> 提取报告文本 -> AI 生成关键信息和巡检总结 -> 人工确认 -> 发送邮件。
 
-双击运行 `install.sh`，或在终端中执行：
+## 功能特性
+
+- 支持上传一个或多个 PDF 巡检报告
+- 使用 AI 自动提取客户名称、产品名称、巡检时间、数量、客户邮箱和巡检总结
+- 支持在页面中直接编辑邮件标题、正文和各产品总结
+- 支持 SMTP 发信配置，可切换不同邮件服务商
+- 支持中文姓名自动生成 `@chaitin.com` 邮箱地址
+- 本地保存发件配置和最近发送记录
+
+## 界面说明
+
+- 左侧边栏：配置发件邮箱、SMTP 服务器、端口、显示名称和抄送邮箱
+- 主区域：上传 PDF、检查 AI 提取结果、编辑邮件内容并发送
+- 收件人邮箱输入框：支持输入邮箱地址，也支持输入中文姓名
+
+示例：
+
+- `舒磊` -> `lei.shu@chaitin.com`
+- `汪丹丹` -> `dandan.wang@chaitin.com`
+- `舒磊, 汪丹丹, test@example.com` -> `lei.shu@chaitin.com, dandan.wang@chaitin.com, test@example.com`
+
+## 快速开始
+
+### 1. 安装依赖
 
 ```bash
 ./install.sh
 ```
 
-等待安装完成（首次安装需要几分钟下载依赖）。
+如果你更习惯手动安装，也可以使用：
 
-### 第二步：配置 AI API Key
-
-用文本编辑器打开 `.env` 文件，填入你的智谱 API Key：
-
-```
-AI_API_KEY=你的API_Key
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 ```
 
-获取 API Key：https://open.bigmodel.cn/
+### 2. 配置 AI Key
 
-### 第三步：启动应用
+复制 `.env.example` 为 `.env`，然后填写你的 AI Key：
 
-双击「巡检报告邮件自动化工具.app」即可启动。
-
-浏览器会自动打开 http://localhost:8501
-
----
-
-## 使用说明
-
-### 首次使用配置
-
-1. 在左侧「发件人配置」区域填写：
-   - 发件人邮箱：`your-email@example.com`
-   - 授权码：`your-smtp-app-password`
-   - 显示名称：长亭科技
-2. 点击「保存配置」
-
-### 发送邮件
-
-1. 上传 PDF 巡检报告（支持多个）
-2. AI 自动提取信息
-3. 检查并修改信息
-4. 编辑邮件内容
-5. 点击「发送邮件」
-
----
-
-## 常见问题
-
-**Q: 双击 .app 没反应？**
-
-A: 首次使用需要先运行 `install.sh` 安装依赖。
-
-**Q: 提示"无法打开，因为它来自身份不明的开发者"？**
-
-A: 右键点击 .app → 选择「打开」→ 点击「打开」确认。
-
-**Q: 如何停止服务？**
-
-A: 在终端按 `Ctrl + C`，或关闭终端窗口。
-
----
-
-## 文件说明
-
+```bash
+cp .env.example .env
 ```
-巡检报告邮件自动化工具/
-├── 巡检报告邮件自动化工具.app  # 双击启动
-├── install.sh                   # 安装脚本（首次运行）
-├── start.sh                     # 终端启动脚本
-├── app.py                       # 主程序
-├── requirements.txt             # 依赖列表
-├── .env.example                 # 配置模板
-├── .env                         # 配置文件（需编辑）
-└── README.md                    # 本说明文件
+
+`.env` 示例：
+
+```env
+AI_API_TYPE=zhipuai
+AI_API_KEY=your_api_key_here
 ```
+
+### 3. 启动项目
+
+```bash
+./start.sh
+```
+
+或者直接运行：
+
+```bash
+venv/bin/python -m streamlit run app.py --server.headless true
+```
+
+启动后访问：
+
+`http://localhost:8501`
+
+## SMTP 配置说明
+
+发邮件前，需要在页面左侧填写：
+
+- 发件人邮箱
+- SMTP 授权码
+- 显示名称
+- SMTP 服务器
+- SMTP 端口
+- 抄送邮箱（可选）
+
+常见配置示例：
+
+| 服务商 | SMTP 服务器 | 端口 |
+|--------|-------------|------|
+| 阿里云企业邮箱 | `smtpdm.aliyun.com` | `465` |
+| QQ 邮箱 | `smtp.qq.com` | `465` |
+
+注意：
+
+- 这里填写的是邮箱授权码，不是网页登录密码
+- 发件人邮箱和 SMTP 登录账号应保持一致
+- 如果目标邮箱收不到邮件，请同时检查垃圾箱、SPF、DKIM、DMARC 和服务商投递策略
+
+## 项目结构
+
+```text
+.
+├── app.py
+├── install.sh
+├── start.sh
+├── requirements.txt
+├── .env.example
+├── data/
+│   └── .gitkeep
+├── 巡检报告邮件自动化工具.app/
+└── 邮件发送排查说明.md
+```
+
+## 技术栈
+
+- Python 3
+- Streamlit
+- PyMuPDF
+- ZhipuAI SDK
+- SMTP
+- pypinyin
+
+## 说明
+
+- 本仓库默认不提交真实邮箱配置、发送记录和 `.env`
+- `data/config.json` 与 `data/history.json` 属于本地运行数据，不会被 Git 跟踪
+- 如果你准备对外发布，建议再补充截图、版本记录和使用演示
